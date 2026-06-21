@@ -264,15 +264,25 @@
     dismissErrorPopup(); // clear any "wrong code" dialog first
     const input = pick(S.captchaCodeInput);
     if (!input) return { done: false, msg: "CAPTCHA page — waiting for the code field to appear…" };
+    const focusCode = () => { try { input.focus(); } catch (e) {} };
     if (!input.dataset.tmsgBound) {
       input.dataset.tmsgBound = "1";
-      try { input.focus(); } catch (e) {}
       const handler = () => maybeSubmitCaptcha(input);
       input.addEventListener("input", handler);
       input.addEventListener("keyup", handler);
-      LOG("captcha: focused code input ->", input.id || input.name || input.outerHTML.slice(0, 80));
-      LOG("captcha: submit button ->", (pick(S.captchaSubmit) || {}).outerHTML || "NOT FOUND",
-          "| checkbox ->", (pick(S.captchaCheckbox) || {}).outerHTML || "none");
+      // Robust focus: the side panel may hold focus when you press Start, so we
+      // focus now, retry a few times, and re-focus when the page regains focus.
+      focusCode();
+      let n = 0;
+      const ti = setInterval(() => { if (++n > 6 || document.activeElement === input) { clearInterval(ti); return; } focusCode(); }, 200);
+      const refocus = () => { if (!CODE_RE.test((input.value || "").trim())) focusCode(); };
+      window.addEventListener("focus", refocus);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refocus(); });
+      LOG("captcha: bound + focusing code input ->", input.id || input.name);
+      LOG("captcha: submit ->", (pick(S.captchaSubmit) || {}).className || "NOT FOUND",
+          "| checkbox ->", (pick(S.captchaCheckbox) || {}).id || "none");
+    } else if (document.activeElement !== input && !(input.value || "").trim()) {
+      focusCode(); // keep nudging focus while the field is empty
     }
     if (!captchaNotified) { captchaNotified = true; notify("Type the code", "Enter the 4-letter code — I'll tick the box and submit."); }
     return { done: false, msg: "CAPTCHA page — type the 4 letters; I'll submit. (You read the code.)" };
