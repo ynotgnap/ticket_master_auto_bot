@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Seat Preference Assistant (Unofficial)",
+  "version": "0.1.0",
+  "description": "Personal seat-preference helper. Pre-fills your category/quantity choices and hands control back to you for CAPTCHA and payment. Not affiliated with any ticketing company.",
+  "permissions": ["storage", "notifications", "activeTab", "scripting", "sidePanel"],
+  "host_permissions": ["*://*.ticketmaster.sg/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Seat Preference Assistant"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.ticketmaster.sg/*"],
+      "js": ["selectors.js", "content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.ticketmaster.sg/ticket/check-captcha/*"],
+      "js": ["inject_main.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

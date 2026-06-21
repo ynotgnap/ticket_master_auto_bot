@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seat Preference Assistant</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { font: 13px/1.45 system-ui, sans-serif; margin: 0; padding: 12px; }
+    h1 { font-size: 15px; margin: 0 0 2px; }
+    .sub { color: #888; font-size: 11px; margin: 0 0 10px; }
+    label { display: block; font-weight: 600; margin: 9px 0 3px; }
+    input, select { width: 100%; padding: 6px; border: 1px solid #bbb; border-radius: 6px; background: transparent; color: inherit; }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    .check { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 600; }
+    .check input { width: auto; }
+    .btns { display: flex; gap: 8px; margin-top: 12px; }
+    button { flex: 1; padding: 9px; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .primary { background: #026cdf; color: #fff; }
+    .secondary { background: #555; color: #fff; }
+    .danger { background: #b3261e; color: #fff; flex: 0 0 auto; padding: 9px 12px; }
+    .start { background: #1a8f3c; color: #fff; }
+    .stop { background: #b3261e; color: #fff; }
+    hr { border: 0; border-top: 1px solid rgba(128,128,128,.25); margin: 14px 0; }
+    #status { margin-top: 10px; padding: 8px; border-radius: 6px; background: rgba(128,128,128,.12); font-size: 12px; min-height: 16px; }
+    #log { margin-top: 8px; font-size: 11px; color: #777; max-height: 120px; overflow: auto; white-space: pre-wrap; }
+    .note { margin-top: 10px; font-size: 11px; color: #b8860b; line-height: 1.5; }
+    .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:10px; font-weight:700; }
+    .pill.on { background:#1a8f3c; color:#fff; } .pill.off { background:#777; color:#fff; }
+  </style>
+</head>
+<body>
+  <h1>Seat Preference Assistant <span id="armPill" class="pill off">IDLE</span></h1>
+  <p class="sub">ticketmaster.sg · personal use · unofficial</p>
+
+  <label for="eventSelect">Saved events</label>
+  <select id="eventSelect">
+    <option value="__new__">➕ New event…</option>
+  </select>
+
+  <label for="name">Event name (your label)</label>
+  <input id="name" type="text" placeholder="e.g. Guns N' Roses" />
+
+  <label for="eventUrl">Event URL (optional)</label>
+  <input id="eventUrl" type="url" placeholder="https://ticketmaster.sg/activity/detail/..." />
+
+  <label>Event date &amp; time (only if multiple shows)</label>
+  <div class="row">
+    <div><input id="eventDate" type="date" /></div>
+    <div><input id="eventTime" type="time" /></div>
+  </div>
+  <p class="sub" style="margin-top:2px;">Leave blank if the event has a single show. Matched against the row, e.g. "25 Nov 2026 (Wed.) 08:00 pm".</p>
+
+  <label for="sections">Preferred sections (priority order)</label>
+  <input id="sections" type="text" placeholder="e.g. 615, 614, PA7" />
+
+  <label for="category">Category within section (priority order)</label>
+  <input id="category" type="text" placeholder="e.g. Standard" />
+
+  <div class="row">
+    <div>
+      <label for="quantity">Quantity</label>
+      <input id="quantity" type="number" min="1" max="8" value="2" />
+    </div>
+    <div>
+      <label for="pollSecs">Poll (sec)</label>
+      <input id="pollSecs" type="number" min="2" max="120" value="3" />
+    </div>
+  </div>
+
+  <label class="check"><input id="dryRun" type="checkbox" checked /> Dry run (test — never places a hold)</label>
+
+  <div class="btns">
+    <button id="save" class="primary">Save event</button>
+    <button id="delete" class="danger">Delete</button>
+  </div>
+  <div class="btns">
+    <button id="start" class="start">Start assistant</button>
+    <button id="stop" class="stop">Stop assistant</button>
+  </div>
+
+  <hr />
+  <div id="status">Idle.</div>
+  <div id="log"></div>
+
+  <p class="note">⚠ Start in the waiting room. It stays running through Smart Queue's
+  auto-refreshes, then auto-picks your section, sets category &amp; quantity (capped
+  at the site limit), and clicks "Best Available". You solve the CAPTCHA and pay.
+  It never touches the queue or login.</p>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
